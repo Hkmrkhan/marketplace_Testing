@@ -69,27 +69,39 @@ export default function Navbar({ logoText }) {
   };
 
   const toggleMobileMenu = () => {
-    setMobileMenuOpen(!mobileMenuOpen);
+    setMobileMenuOpen((prev) => !prev);
   };
 
   const closeMobileMenu = () => {
     setMobileMenuOpen(false);
   };
 
+  useEffect(() => {
+    setMobileMenuOpen(false);
+  }, [router.asPath]);
+
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    document.body.style.overflow = mobileMenuOpen ? 'hidden' : '';
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [mobileMenuOpen]);
+
   const isActive = (path) => router.pathname === path;
 
   return (
     <>
       <nav className="sticky top-0 z-50 backdrop-blur-xl bg-slate-950/80 border-b border-white/10 shadow-2xl transition-all duration-300">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-3">
 
-          <Link href="/" className="flex items-center gap-3 group">
-            <div className="relative w-10 h-10 rounded-xl overflow-hidden bg-gradient-to-tr from-indigo-600 to-violet-500 p-[1px] shadow-lg shadow-indigo-500/25 transition-transform duration-300 group-hover:scale-105 group-hover:rotate-1">
+          <Link href="/" className="flex items-center gap-2.5 sm:gap-3 group min-w-0">
+            <div className="relative w-10 h-10 shrink-0 rounded-xl overflow-hidden bg-gradient-to-tr from-indigo-600 to-violet-500 p-[1px] shadow-lg shadow-indigo-500/25 transition-transform duration-300 group-hover:scale-105 group-hover:rotate-1">
               <div className="w-full h-full bg-slate-950 rounded-[11px] flex items-center justify-center p-1">
                 <img src="/logo.webp" alt="Car Marketplace Logo" className="w-full h-full object-contain transition-transform duration-300 group-hover:scale-110" />
               </div>
             </div>
-            <span className="text-xl font-bold tracking-tight bg-gradient-to-r from-white via-slate-100 to-indigo-300 bg-clip-text text-transparent group-hover:to-cyan-300 transition-colors">
+            <span className="text-lg sm:text-xl font-bold tracking-tight bg-gradient-to-r from-white via-slate-100 to-indigo-300 bg-clip-text text-transparent group-hover:to-cyan-300 transition-colors truncate">
               {logoText || 'Car Marketplace'}
             </span>
           </Link>
@@ -190,24 +202,35 @@ export default function Navbar({ logoText }) {
           )}
 
           {loading && (
-            <div className="flex items-center gap-2">
+            <div className="hidden md:flex items-center gap-2">
               <div className="w-5 h-5 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin"></div>
             </div>
           )}
 
-          <div className="md:hidden flex items-center">
-            <button 
-              className="p-2.5 rounded-xl bg-slate-900/80 border border-white/10 text-slate-200 hover:text-white hover:bg-white/10 hover:scale-105 active:scale-95 transition-all duration-200"
+          <div className="md:hidden flex items-center shrink-0">
+            <button
+              type="button"
+              className="w-10 h-10 inline-flex items-center justify-center rounded-xl bg-slate-800/90 border border-white/20 text-white hover:bg-white/15 hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer shadow-md"
               onClick={toggleMobileMenu}
               aria-label="Toggle navigation menu"
+              aria-expanded={mobileMenuOpen}
             >
-              {mobileMenuOpen ? '✕' : '☰'}
+              {mobileMenuOpen ? (
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              ) : (
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+                </svg>
+              )}
             </button>
           </div>
         </div>
+      </nav>
 
         {mobileMenuOpen && (
-          <div className="md:hidden fixed inset-0 top-20 z-50 bg-slate-950/95 backdrop-blur-2xl border-t border-white/10 p-6 overflow-y-auto animate-in fade-in duration-200">
+          <div className="md:hidden fixed inset-0 top-20 z-[60] bg-slate-950/95 backdrop-blur-2xl border-t border-white/10 p-6 overflow-y-auto animate-in fade-in duration-200">
             <div className="flex flex-col gap-2">
               <Link 
                 href="/" 
@@ -372,7 +395,6 @@ export default function Navbar({ logoText }) {
             </div>
           </div>
         )}
-      </nav>
     </>
   );
 }

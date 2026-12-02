@@ -20,34 +20,52 @@ export default function HomePage() {
 
   useEffect(() => {
     const handleScroll = () => {
-      const scrolled = window.pageYOffset;
+      const parallaxSection = document.getElementById('parallax-section');
       const parallaxElements = document.querySelectorAll('.parallax-layer');
-      
+      if (!parallaxElements.length) return;
+
+      const baseOffset = parallaxSection
+        ? window.innerHeight * 0.5 - (parallaxSection.getBoundingClientRect().top + parallaxSection.offsetHeight * 0.5)
+        : -window.scrollY * 0.25;
+
       parallaxElements.forEach((element, index) => {
-        const speed = 0.3 + (index * 0.15);
-        const yPos = -(scrolled * speed * 0.1);
-        element.style.transform = `translateY(${yPos}px)`;
+        const speed = 0.12 + index * 0.08;
+        const direction = index % 2 === 0 ? 1 : -1;
+        const yPos = baseOffset * speed * direction;
+        element.style.transform = `translate3d(0, ${yPos.toFixed(1)}px, 0)`;
       });
     };
 
     window.addEventListener('scroll', handleScroll, { passive: true });
+    handleScroll();
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
   useEffect(() => {
-    const animateCount = (element, target, duration = 2000) => {
+    const formatStat = (value, target) => {
+      if (target === 500) return `${value}+`;
+      if (target === 98) return `${value}%`;
+      if (target === 24) return `${value}/7`;
+      return `${value}`;
+    };
+
+    const activeTimers = [];
+    const activeTimeouts = [];
+
+    const animateCount = (element, target, duration = 1800) => {
       let start = 0;
       const increment = target / (duration / 16);
-      
+
       const timer = setInterval(() => {
         start += increment;
         if (start >= target) {
-          element.textContent = target + (target === 500 ? '+' : target === 98 ? '%' : '');
+          element.textContent = formatStat(target, target);
           clearInterval(timer);
         } else {
-          element.textContent = Math.floor(start) + (target === 500 ? '+' : target === 98 ? '%' : '');
+          element.textContent = formatStat(Math.floor(start), target);
         }
       }, 16);
+      activeTimers.push(timer);
     };
 
     const observer = new IntersectionObserver((entries) => {
@@ -57,26 +75,30 @@ export default function HomePage() {
           statNumbers.forEach((stat, index) => {
             const targets = [500, 98, 24];
             if (targets[index]) {
-              stat.textContent = '0' + (targets[index] === 500 ? '+' : targets[index] === 98 ? '%' : '');
-              setTimeout(() => {
+              stat.textContent = formatStat(0, targets[index]);
+              const t = setTimeout(() => {
                 animateCount(stat, targets[index]);
-              }, index * 200);
+              }, index * 180);
+              activeTimeouts.push(t);
             }
           });
           observer.unobserve(entry.target);
         }
       });
-    }, { threshold: 0.3 });
+    }, { threshold: 0.15 });
 
     const statsSection = document.querySelector('#stats-section');
     const parallaxSection = document.querySelector('#parallax-section');
-    
+
     if (statsSection) observer.observe(statsSection);
     if (parallaxSection) observer.observe(parallaxSection);
 
     return () => {
       if (statsSection) observer.unobserve(statsSection);
       if (parallaxSection) observer.unobserve(parallaxSection);
+      observer.disconnect();
+      activeTimers.forEach(clearInterval);
+      activeTimeouts.forEach(clearTimeout);
     };
   }, []);
 
@@ -84,27 +106,27 @@ export default function HomePage() {
     <div className="min-h-screen bg-[#070b14] text-slate-100 flex flex-col selection:bg-indigo-500 selection:text-white">
       <Navbar />
 
-      <main className="flex-1 w-full overflow-x-hidden">
+      <main className="flex-1 w-full overflow-x-clip">
 
-        <div className="relative min-h-[90vh] flex items-center justify-center overflow-hidden py-16 px-4 sm:px-6 lg:px-8">
+        <div className="relative min-h-[82vh] sm:min-h-[90vh] flex items-center justify-center overflow-hidden py-12 sm:py-16 px-4 sm:px-6 lg:px-8">
           
           <div className="absolute inset-0 z-0">
             <img 
               src="/hero.webp" 
               alt="Car Marketplace" 
-              className="w-full h-full object-cover object-center filter brightness-40 contrast-125 scale-105 transform motion-safe:animate-pulse-glow" 
+              className="w-full h-full object-cover object-center filter brightness-[0.4] contrast-125 scale-105 transform animate-pulse-glow" 
             />
             
             <div className="absolute inset-0 bg-gradient-to-b from-slate-950/80 via-slate-950/60 to-[#070b14]"></div>
-            <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-indigo-600/20 rounded-full blur-3xl pointer-events-none"></div>
-            <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-cyan-600/15 rounded-full blur-3xl pointer-events-none"></div>
+            <div className="absolute top-1/4 left-1/4 w-64 h-64 sm:w-96 sm:h-96 bg-indigo-600/20 rounded-full blur-3xl pointer-events-none"></div>
+            <div className="absolute bottom-1/4 right-1/4 w-64 h-64 sm:w-96 sm:h-96 bg-cyan-600/15 rounded-full blur-3xl pointer-events-none"></div>
           </div>
 
-          <div className="relative z-10 max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+          <div className="relative z-10 max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
 
             <div className="lg:col-span-7 flex flex-col items-start text-left space-y-6">
 
-              <h1 className="text-4xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight leading-[1.1] text-white">
+              <h1 className="text-3xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight leading-[1.1] text-white">
                 Welcome to <br />
                 <span className="bg-gradient-to-r from-white via-indigo-200 to-cyan-400 bg-clip-text text-transparent drop-shadow-sm">
                   Car Marketplace
@@ -119,16 +141,16 @@ export default function HomePage() {
                 Buy and sell cars easily!
               </p>
 
-              <div className="flex flex-wrap items-center gap-4 pt-2">
+              <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-4 pt-2 w-full sm:w-auto">
                 <button 
                   onClick={() => router.push('/cars')}
-                  className="px-8 py-4 rounded-2xl font-bold text-white bg-gradient-to-r from-indigo-500 via-purple-600 to-cyan-500 hover:from-indigo-600 hover:to-cyan-600 shadow-xl shadow-indigo-500/30 hover:shadow-indigo-500/50 hover:scale-[1.02] active:scale-[0.98] transition-all duration-300 cursor-pointer"
+                  className="w-full sm:w-auto px-8 py-4 rounded-2xl font-bold text-white bg-gradient-to-r from-indigo-500 via-purple-600 to-cyan-500 hover:from-indigo-600 hover:to-cyan-600 shadow-xl shadow-indigo-500/30 hover:shadow-indigo-500/50 hover:scale-[1.02] active:scale-[0.98] transition-all duration-300 cursor-pointer"
                 >
                   Explore Cars
                 </button>
                 <button 
                   onClick={() => router.push('/about')}
-                  className="px-8 py-4 rounded-2xl font-semibold text-slate-200 backdrop-blur-xl bg-white/10 hover:bg-white/20 border border-white/20 hover:border-white/40 shadow-lg hover:scale-[1.02] active:scale-[0.98] transition-all duration-300 cursor-pointer"
+                  className="w-full sm:w-auto px-8 py-4 rounded-2xl font-semibold text-slate-200 backdrop-blur-xl bg-white/10 hover:bg-white/20 border border-white/20 hover:border-white/40 shadow-lg hover:scale-[1.02] active:scale-[0.98] transition-all duration-300 cursor-pointer"
                 >
                   Learn More
                 </button>
@@ -217,145 +239,83 @@ export default function HomePage() {
               Trusted by Millions
             </h2>
 
-            <div className="relative overflow-hidden w-full py-4 [mask-image:linear-gradient(to_right,transparent,white_15%,white_85%,transparent)]">
+            <div className="relative overflow-hidden w-full py-4 [mask-image:linear-gradient(to_right,transparent,white_10%,white_90%,transparent)]">
               <div className="flex gap-6 animate-[scrollLeft_35s_linear_infinite] w-max hover:[animation-play-state:paused]">
-
-                <div className="w-[340px] sm:w-[380px] p-6 rounded-2xl backdrop-blur-xl bg-slate-900/70 border border-white/10 text-left shadow-xl hover:border-indigo-500/40 transition-all flex flex-col justify-between">
-                  <div>
-                    <div className="flex text-amber-400 text-lg mb-2">★★★★★</div>
-                    <h3 className="text-lg font-bold text-white mb-2">Best Car Marketplace</h3>
-                    <p className="text-slate-300 text-sm leading-relaxed mb-6">
-                      "This marketplace has been a lifesaver for my car buying needs. The platform connects me with trusted sellers and the AI assistant helps me find the perfect car - it's cut my search time in half."
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-full bg-indigo-600 flex items-center justify-center font-bold text-white shadow-md">S</div>
-                    <div>
-                      <div className="text-sm font-semibold text-white">Sara Williams</div>
-                      <div className="text-xs text-indigo-300">Car Buyer</div>
+                {[
+                  {
+                    title: 'Best Car Marketplace',
+                    quote: '"This marketplace has been a lifesaver for my car buying needs. The platform connects me with trusted sellers and the AI assistant helps me find the perfect car - it\'s cut my search time in half."',
+                    initial: 'S',
+                    avatarBg: 'bg-indigo-600',
+                    name: 'Sara Williams',
+                    role: 'Car Buyer',
+                    roleColor: 'text-indigo-300',
+                  },
+                  {
+                    title: 'Find of the year',
+                    quote: '"It has simplified my car selling process with its amazing features and secure transactions. Plus it offers industry standard AI models for car recommendations. That\'s totally amazing!"',
+                    initial: 'A',
+                    avatarBg: 'bg-violet-600',
+                    name: 'Andrew Roberts',
+                    role: 'Car Seller',
+                    roleColor: 'text-violet-300',
+                  },
+                  {
+                    title: 'Amazing Experience',
+                    quote: '"The AI chat feature is incredible! It helped me find exactly what I was looking for. The whole process was smooth and secure. Highly recommended for anyone buying or selling cars."',
+                    initial: 'M',
+                    avatarBg: 'bg-cyan-600',
+                    name: 'Mike Johnson',
+                    role: 'Car Enthusiast',
+                    roleColor: 'text-cyan-300',
+                  },
+                  {
+                    title: 'Perfect Platform',
+                    quote: '"Sold my car in just 3 days! The verification process is thorough and the payment system is super secure. This platform has revolutionized car trading in Pakistan."',
+                    initial: 'R',
+                    avatarBg: 'bg-emerald-600',
+                    name: 'Rahul Kumar',
+                    role: 'Car Dealer',
+                    roleColor: 'text-emerald-300',
+                  },
+                  {
+                    title: 'Game Changer',
+                    quote: '"The comparison feature is brilliant! I could compare multiple cars side by side and make an informed decision. The customer support is also top-notch."',
+                    initial: 'L',
+                    avatarBg: 'bg-pink-600',
+                    name: 'Lisa Chen',
+                    role: 'First-time Buyer',
+                    roleColor: 'text-pink-300',
+                  },
+                  {
+                    title: 'Trusted & Reliable',
+                    quote: '"Been using this platform for 2 years now. The quality of cars and the transparency in transactions is unmatched. It\'s become my go-to place for all car-related needs."',
+                    initial: 'D',
+                    avatarBg: 'bg-indigo-700',
+                    name: 'David Park',
+                    role: 'Regular User',
+                    roleColor: 'text-indigo-300',
+                  },
+                ]
+                  .flatMap((t) => [t, t])
+                  .map((item, idx) => (
+                    <div key={idx} className="w-[280px] sm:w-[380px] shrink-0 p-6 rounded-2xl backdrop-blur-xl bg-slate-900/70 border border-white/10 text-left shadow-xl hover:border-indigo-500/40 transition-all flex flex-col justify-between">
+                      <div>
+                        <div className="flex text-amber-400 text-lg mb-2">★★★★★</div>
+                        <h3 className="text-lg font-bold text-white mb-2">{item.title}</h3>
+                        <p className="text-slate-300 text-sm leading-relaxed mb-6">
+                          {item.quote}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        <div className={`w-10 h-10 rounded-full ${item.avatarBg} flex items-center justify-center font-bold text-white shadow-md`}>{item.initial}</div>
+                        <div>
+                          <div className="text-sm font-semibold text-white">{item.name}</div>
+                          <div className={`text-xs ${item.roleColor}`}>{item.role}</div>
+                        </div>
+                      </div>
                     </div>
-                  </div>
-                </div>
-
-                <div className="w-[340px] sm:w-[380px] p-6 rounded-2xl backdrop-blur-xl bg-slate-900/70 border border-white/10 text-left shadow-xl hover:border-indigo-500/40 transition-all flex flex-col justify-between">
-                  <div>
-                    <div className="flex text-amber-400 text-lg mb-2">★★★★★</div>
-                    <h3 className="text-lg font-bold text-white mb-2">Find of the year</h3>
-                    <p className="text-slate-300 text-sm leading-relaxed mb-6">
-                      "It has simplified my car selling process with its amazing features and secure transactions. Plus it offers industry standard AI models for car recommendations. That's totally amazing!"
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-full bg-violet-600 flex items-center justify-center font-bold text-white shadow-md">A</div>
-                    <div>
-                      <div className="text-sm font-semibold text-white">Andrew Roberts</div>
-                      <div className="text-xs text-violet-300">Car Seller</div>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="w-[340px] sm:w-[380px] p-6 rounded-2xl backdrop-blur-xl bg-slate-900/70 border border-white/10 text-left shadow-xl hover:border-indigo-500/40 transition-all flex flex-col justify-between">
-                  <div>
-                    <div className="flex text-amber-400 text-lg mb-2">★★★★★</div>
-                    <h3 className="text-lg font-bold text-white mb-2">Amazing Experience</h3>
-                    <p className="text-slate-300 text-sm leading-relaxed mb-6">
-                      "The AI chat feature is incredible! It helped me find exactly what I was looking for. The whole process was smooth and secure. Highly recommended for anyone buying or selling cars."
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-full bg-cyan-600 flex items-center justify-center font-bold text-white shadow-md">M</div>
-                    <div>
-                      <div className="text-sm font-semibold text-white">Mike Johnson</div>
-                      <div className="text-xs text-cyan-300">Car Enthusiast</div>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="w-[340px] sm:w-[380px] p-6 rounded-2xl backdrop-blur-xl bg-slate-900/70 border border-white/10 text-left shadow-xl hover:border-indigo-500/40 transition-all flex flex-col justify-between">
-                  <div>
-                    <div className="flex text-amber-400 text-lg mb-2">★★★★★</div>
-                    <h3 className="text-lg font-bold text-white mb-2">Perfect Platform</h3>
-                    <p className="text-slate-300 text-sm leading-relaxed mb-6">
-                      "Sold my car in just 3 days! The verification process is thorough and the payment system is super secure. This platform has revolutionized car trading in Pakistan."
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-full bg-emerald-600 flex items-center justify-center font-bold text-white shadow-md">R</div>
-                    <div>
-                      <div className="text-sm font-semibold text-white">Rahul Kumar</div>
-                      <div className="text-xs text-emerald-300">Car Dealer</div>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="w-[340px] sm:w-[380px] p-6 rounded-2xl backdrop-blur-xl bg-slate-900/70 border border-white/10 text-left shadow-xl hover:border-indigo-500/40 transition-all flex flex-col justify-between">
-                  <div>
-                    <div className="flex text-amber-400 text-lg mb-2">★★★★★</div>
-                    <h3 className="text-lg font-bold text-white mb-2">Game Changer</h3>
-                    <p className="text-slate-300 text-sm leading-relaxed mb-6">
-                      "The comparison feature is brilliant! I could compare multiple cars side by side and make an informed decision. The customer support is also top-notch."
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-full bg-pink-600 flex items-center justify-center font-bold text-white shadow-md">L</div>
-                    <div>
-                      <div className="text-sm font-semibold text-white">Lisa Chen</div>
-                      <div className="text-xs text-pink-300">First-time Buyer</div>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="w-[340px] sm:w-[380px] p-6 rounded-2xl backdrop-blur-xl bg-slate-900/70 border border-white/10 text-left shadow-xl hover:border-indigo-500/40 transition-all flex flex-col justify-between">
-                  <div>
-                    <div className="flex text-amber-400 text-lg mb-2">★★★★★</div>
-                    <h3 className="text-lg font-bold text-white mb-2">Trusted & Reliable</h3>
-                    <p className="text-slate-300 text-sm leading-relaxed mb-6">
-                      "Been using this platform for 2 years now. The quality of cars and the transparency in transactions is unmatched. It's become my go-to place for all car-related needs."
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-full bg-indigo-700 flex items-center justify-center font-bold text-white shadow-md">D</div>
-                    <div>
-                      <div className="text-sm font-semibold text-white">David Park</div>
-                      <div className="text-xs text-indigo-300">Regular User</div>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="w-[340px] sm:w-[380px] p-6 rounded-2xl backdrop-blur-xl bg-slate-900/70 border border-white/10 text-left shadow-xl hover:border-indigo-500/40 transition-all flex flex-col justify-between">
-                  <div>
-                    <div className="flex text-amber-400 text-lg mb-2">★★★★★</div>
-                    <h3 className="text-lg font-bold text-white mb-2">Best Car Marketplace</h3>
-                    <p className="text-slate-300 text-sm leading-relaxed mb-6">
-                      "This marketplace has been a lifesaver for my car buying needs. The platform connects me with trusted sellers and the AI assistant helps me find the perfect car - it's cut my search time in half."
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-full bg-indigo-600 flex items-center justify-center font-bold text-white shadow-md">S</div>
-                    <div>
-                      <div className="text-sm font-semibold text-white">Sara Williams</div>
-                      <div className="text-xs text-indigo-300">Car Buyer</div>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="w-[340px] sm:w-[380px] p-6 rounded-2xl backdrop-blur-xl bg-slate-900/70 border border-white/10 text-left shadow-xl hover:border-indigo-500/40 transition-all flex flex-col justify-between">
-                  <div>
-                    <div className="flex text-amber-400 text-lg mb-2">★★★★★</div>
-                    <h3 className="text-lg font-bold text-white mb-2">Find of the year</h3>
-                    <p className="text-slate-300 text-sm leading-relaxed mb-6">
-                      "It has simplified my car selling process with its amazing features and secure transactions. Plus it offers industry standard AI models for car recommendations. That's totally amazing!"
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-full bg-violet-600 flex items-center justify-center font-bold text-white shadow-md">A</div>
-                    <div>
-                      <div className="text-sm font-semibold text-white">Andrew Roberts</div>
-                      <div className="text-xs text-violet-300">Car Seller</div>
-                    </div>
-                  </div>
-                </div>
-
+                  ))}
               </div>
             </div>
           </div>
@@ -504,7 +464,7 @@ export default function HomePage() {
               Our Impact
             </h2>
 
-            <div className="relative overflow-hidden w-full py-4 [mask-image:linear-gradient(to_right,transparent,white_15%,white_85%,transparent)]">
+            <div className="relative overflow-hidden w-full py-4 [mask-image:linear-gradient(to_right,transparent,white_10%,white_90%,transparent)]">
               <div className="flex gap-6 animate-[scrollLeft_30s_linear_infinite] w-max hover:[animation-play-state:paused]">
                 {[
                   { num: '10,000+', label: 'Cars Sold' },
@@ -515,20 +475,18 @@ export default function HomePage() {
                   { num: '15+', label: 'Car Brands' },
                   { num: '98%', label: 'Customer Satisfaction' },
                   { num: '5★', label: 'Average Rating' },
-                  { num: '10,000+', label: 'Cars Sold' },
-                  { num: '50,000+', label: 'Happy Customers' },
-                  { num: '99.9%', label: 'Success Rate' },
-                  { num: '24/7', label: 'Support' },
-                ].map((stat, idx) => (
-                  <div key={idx} className="min-w-[200px] p-6 rounded-2xl backdrop-blur-xl bg-white/[0.03] border border-white/10 text-center">
-                    <div className="text-3xl font-extrabold bg-gradient-to-r from-indigo-400 to-cyan-300 bg-clip-text text-transparent mb-1">
-                      {stat.num}
+                ]
+                  .flatMap((s) => [s, s])
+                  .map((stat, idx) => (
+                    <div key={idx} className="min-w-[180px] sm:min-w-[200px] shrink-0 p-6 rounded-2xl backdrop-blur-xl bg-white/[0.03] border border-white/10 text-center">
+                      <div className="text-3xl font-extrabold bg-gradient-to-r from-indigo-400 to-cyan-300 bg-clip-text text-transparent mb-1">
+                        {stat.num}
+                      </div>
+                      <div className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
+                        {stat.label}
+                      </div>
                     </div>
-                    <div className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
-                      {stat.label}
-                    </div>
-                  </div>
-                ))}
+                  ))}
               </div>
             </div>
 
@@ -564,14 +522,14 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section id="parallax-section" className="relative py-28 px-4 sm:px-6 lg:px-8 overflow-hidden bg-slate-950/80 border-t border-b border-white/10">
+        <section id="parallax-section" className="relative py-20 sm:py-28 px-4 sm:px-6 lg:px-8 overflow-hidden bg-slate-950/80 border-t border-b border-white/10">
           <div className="absolute inset-0 pointer-events-none opacity-40">
-            <div className="parallax-layer absolute top-0 left-10 w-96 h-96 rounded-full bg-indigo-500/10 blur-3xl"></div>
-            <div className="parallax-layer absolute bottom-0 right-10 w-96 h-96 rounded-full bg-cyan-500/10 blur-3xl"></div>
+            <div className="parallax-layer absolute top-0 left-0 sm:left-10 w-56 h-56 sm:w-96 sm:h-96 rounded-full bg-indigo-500/10 blur-3xl"></div>
+            <div className="parallax-layer absolute bottom-0 right-0 sm:right-10 w-56 h-56 sm:w-96 sm:h-96 rounded-full bg-cyan-500/10 blur-3xl"></div>
           </div>
 
           <div className="relative z-10 max-w-4xl mx-auto text-center">
-            <h2 className="text-4xl sm:text-5xl font-black text-white tracking-tight mb-4">
+            <h2 className="text-3xl sm:text-5xl font-black text-white tracking-tight mb-4">
               Experience Luxury
             </h2>
             <p className="text-slate-300 text-base sm:text-lg max-w-xl mx-auto mb-12">
@@ -607,7 +565,7 @@ export default function HomePage() {
               <img 
                 src="/graphic1.webp" 
                 alt="Find Your Dream Car" 
-                className="w-full h-auto rounded-2xl object-cover transform hover:scale-102 transition-transform duration-500" 
+                className="w-full h-auto rounded-2xl object-cover transform hover:scale-[1.02] transition-transform duration-500" 
               />
             </div>
             <div className="space-y-6">
@@ -649,7 +607,7 @@ export default function HomePage() {
               <img 
                 src="/graphic2.webp" 
                 alt="Sell Your Car Fast" 
-                className="w-full h-auto rounded-2xl object-cover transform hover:scale-102 transition-transform duration-500" 
+                className="w-full h-auto rounded-2xl object-cover transform hover:scale-[1.02] transition-transform duration-500" 
               />
             </div>
           </div>

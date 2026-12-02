@@ -28,7 +28,7 @@ export default function ComparisonSidebar() {
   };
 
   return (
-    <div className="fixed bottom-6 right-6 z-50 w-80 sm:w-96 rounded-3xl backdrop-blur-2xl bg-slate-900/90 border border-white/15 p-5 shadow-2xl animate-in slide-in-from-bottom-5 duration-300">
+    <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50 w-[calc(100vw-2rem)] sm:w-96 rounded-3xl backdrop-blur-2xl bg-slate-900/90 border border-white/15 p-5 shadow-2xl animate-in slide-in-from-bottom-5 duration-300">
       <div className="flex items-center justify-between pb-3 border-b border-white/10 mb-4">
         <h3 className="text-sm font-bold text-white flex items-center gap-2">
           <span>⚖️</span> Compare Cars ({comparisonCars.length}/4)

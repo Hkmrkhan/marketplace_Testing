@@ -285,12 +285,13 @@ export default function CarDetails() {
           
           <div style={{ 
             textAlign: 'center', 
-            marginBottom: '3rem',
-            paddingBottom: '2rem',
+            marginBottom: '2rem',
+            paddingBottom: '1.5rem',
             borderBottom: '2px solid #f1f5f9'
         }}>
           <h1 style={{ 
-              fontSize: '2.8rem', 
+              fontSize: 'clamp(1.75rem, 5vw, 2.8rem)', 
+              lineHeight: '1.2',
               fontWeight: '800', 
               color: '#0f172a', 
             margin: '0 0 1rem 0',
@@ -306,16 +307,16 @@ export default function CarDetails() {
             display: 'flex',
               justifyContent: 'center', 
             alignItems: 'center',
-              gap: '2rem', 
+              gap: '1rem', 
               marginBottom: '1.5rem',
               flexWrap: 'wrap'
             }}>
               <div style={{ 
                 background: 'linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%)',
                 color: 'white',
-                padding: '1.2rem 2.5rem',
+                padding: '0.85rem 1.8rem',
                 borderRadius: '50px',
-                fontSize: '1.8rem',
+                fontSize: 'clamp(1.25rem, 4vw, 1.8rem)',
                 fontWeight: '700',
                 boxShadow: '0 8px 25px rgba(59, 130, 246, 0.3)',
                 border: '2px solid #dbeafe'
@@ -326,9 +327,9 @@ export default function CarDetails() {
               <div style={{ 
                 background: car.status === 'available' ? 'linear-gradient(135deg, #10b981 0%, #059669 100%)' : 'linear-gradient(135deg, #ef4444 0%, #dc2626 100%)',
                 color: 'white',
-                padding: '0.8rem 1.8rem',
+                padding: '0.7rem 1.5rem',
                 borderRadius: '25px',
-                fontSize: '1.1rem',
+                fontSize: '1rem',
                 fontWeight: '600',
                 textTransform: 'uppercase',
                 letterSpacing: '0.5px',
@@ -341,16 +342,17 @@ export default function CarDetails() {
 
           <div style={{ 
             display: 'flex', 
-            gap: '2rem', 
-            marginBottom: '3rem',
+            gap: '1.5rem', 
+            marginBottom: '2.5rem',
             justifyContent: 'center',
             flexWrap: 'wrap',
             alignItems: 'flex-start'
           }}>
             
             <div style={{
-              width: '500px', 
-              height: '375px', 
+              width: '100%',
+              maxWidth: '500px', 
+              aspectRatio: '4 / 3', 
               borderRadius: '16px',
               overflow: 'hidden',
               boxShadow: '0 20px 40px rgba(0, 0, 0, 0.15)',
@@ -388,9 +390,11 @@ export default function CarDetails() {
 
             {images.length > 1 && (
               <div style={{
-                display: 'grid', 
-                gridTemplateColumns: 'repeat(2, 1fr)',
-                gap: '0.8rem',
+                display: 'flex',
+                flexWrap: 'wrap',
+                justifyContent: 'center',
+                gap: '0.75rem',
+                maxWidth: '100%',
                 maxHeight: '375px',
                 overflowY: 'auto',
                 padding: '0.5rem'
@@ -403,8 +407,8 @@ export default function CarDetails() {
                       onClick={() => setCurrentImageIndex(idx)}
                       onError={(e) => onImageErrorFallback(e, car?.title)}
                     style={{
-                        width: '120px', 
-                        height: '90px', 
+                        width: 'clamp(76px, 22vw, 120px)', 
+                        height: 'clamp(58px, 16vw, 90px)', 
                       objectFit: 'cover',
                         borderRadius: '12px',
                       cursor: 'pointer',
@@ -474,10 +478,11 @@ export default function CarDetails() {
                 <video
                   src={car.video_url}
                   controls
-                  width="100%"
-                  height="400"
                   style={{
+                    width: '100%',
                     maxWidth: '800px',
+                    height: 'auto',
+                    maxHeight: '400px',
                     borderRadius: '12px',
                     border: 'none'
                   }}
@@ -491,7 +496,7 @@ export default function CarDetails() {
 
           <div style={{ 
             background: 'linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%)', 
-            padding: '2rem', 
+            padding: 'clamp(1rem, 3vw, 2rem)', 
             borderRadius: '16px',
             border: '1px solid #e2e8f0',
             boxShadow: '0 4px 20px rgba(0, 0, 0, 0.08)',
@@ -500,7 +505,7 @@ export default function CarDetails() {
             <h2 style={{ 
               margin: '0 0 1.5rem 0', 
               color: '#1e293b', 
-              fontSize: '1.8rem', 
+              fontSize: 'clamp(1.4rem, 4vw, 1.8rem)', 
               fontWeight: '700',
               textAlign: 'center'
             }}>
@@ -509,8 +514,8 @@ export default function CarDetails() {
 
             <div style={{
               display: 'grid', 
-              gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', 
-              gap: '1.5rem'
+              gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))', 
+              gap: '1.25rem'
             }}>
               
               <div style={{ padding: '1.5rem', background: 'white', borderRadius: '12px', border: '1px solid #e2e8f0' }}>

@@ -1318,8 +1318,8 @@ export default function AdminDashboard() {
               
               <div style={{ 
                 display: 'grid', 
-                gridTemplateColumns: '1fr 1fr', 
-                gap: '2rem',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))', 
+                gap: '1.5rem',
                 marginTop: '1rem'
               }}>
                 

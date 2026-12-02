@@ -2380,16 +2380,20 @@ export default function SellerDashboard() {
             maxHeight: '90vh',
             display: 'flex',
             flexDirection: 'row',
+            flexWrap: 'wrap',
             boxShadow: '0 20px 40px rgba(0, 0, 0, 0.2)',
-            overflow: 'hidden'
+            overflowY: 'auto',
+            overflowX: 'hidden'
           }}>
 
             <div style={{
-              width: '350px',
+              flex: '1 1 280px',
+              minWidth: 'min(100%, 260px)',
               background: '#f1f5f9',
               borderRight: '1px solid #e0e0e0',
               display: 'flex',
-              flexDirection: 'column'
+              flexDirection: 'column',
+              maxHeight: '90vh'
             }}>
               
               <div style={{
@@ -2802,7 +2806,8 @@ export default function SellerDashboard() {
             </div>
 
             <div style={{
-              flex: 1,
+              flex: '2 1 320px',
+              minWidth: 'min(100%, 300px)',
               display: 'flex',
               flexDirection: 'column',
               background: '#fff'

@@ -560,8 +560,9 @@
 /* Responsive Design */
 @media (max-width: 768px) {
   .chatContainer.floating {
-    width: 320px;
-    height: 450px;
+    width: calc(100vw - 20px);
+    max-width: 360px;
+    height: min(450px, 75vh);
     bottom: 20px;
     right: 10px;
   }
